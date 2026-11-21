@@ -1,7 +1,7 @@
 "use strict";
 /* I don't actually know Javascript :( */
 let lastChange = 0;
-let lastCheck = 0;
+const lastCheck = 0;
 let lastCode = "";
 let lastErrors = [];
 function shellcheckCode(code, callback) {

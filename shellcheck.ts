@@ -82,7 +82,7 @@ declare let editor: AceEditor;
 declare function makeReportUrl(script: string, errors: ShellCheckError[]): string;
 
 let lastChange = 0;
-let lastCheck = 0;
+const lastCheck = 0;
 let lastCode = "";
 let lastErrors: ShellCheckError[] = [];
 
