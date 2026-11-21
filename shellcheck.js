@@ -12,14 +12,12 @@ function shellcheckCode(code, callback) {
   }
 
   if (window.jQuery) {
-    $.post("shellcheck.php",
-        { "script": code },
-        function (data) {
-          callback(data);
-        }, 'json');
+    $.post("shellcheck.php", { "script": code }, function (data) {
+      callback(data);
+    }, "json");
   } else {
     // JQuery is not loaded. Try again soon.
-    setTimeout(function() {
+    setTimeout(function () {
       shellcheckCode(code, callback);
     }, 1000);
   }
@@ -33,23 +31,23 @@ function getLink(code) {
     .text("SC" + code);
 }
 function getLineLink(line, column) {
-    return $("<a />")
-        .attr("href", "javascript:setPosition(" + line + ", " + column + ")")
-        .attr("class", "linelink")
-        .text("Line " + line + ":");
+  return $("<a />")
+    .attr("href", "javascript:setPosition(" + line + ", " + column + ")")
+    .attr("class", "linelink")
+    .text("Line " + line + ":");
 }
 
 function formatError(err) {
   var nodes = [];
-  var header="";
+  var header = "";
 
-  var i=1;
+  var i = 1;
   if (err.column >= 60) {
     header += ">>";
     i += header.length;
   }
-  for(; i<err.column; i++) {
-    header += "&nbsp;"
+  for (; i < err.column; i++) {
+    header += "&nbsp;";
   }
   header += "^-- ";
 
@@ -60,19 +58,19 @@ function formatError(err) {
   }
   nodes.push($("<span />").text(err.message));
   return $("<span />")
-      .addClass(err.level)
-      .addClass("pointer")
-      .append(nodes);
+    .addClass(err.level)
+    .addClass("pointer")
+    .append(nodes);
 }
 
 // Get only unique elements from a list.
 function nubList(list) {
   var set = {};
-  for(var item of list) {
+  for (var item of list) {
     set[item] = true;
   }
   var result = [];
-  for(var key in set) {
+  for (var key in set) {
     result.push(key);
   }
   result.sort();
@@ -83,42 +81,54 @@ function formatFix(fixer, errors, applicableIndices) {
   var result = $("<span />");
 
   var codes = [];
-  for(var index of applicableIndices) {
+  for (var index of applicableIndices) {
     codes.push(errors[index].code);
   }
   codes = nubList(codes);
 
-  result.append($("<span />")
-    .attr("class", "didyoumean")
-    .append($("<br />"))
-    .append($("<span />").text("Did you mean: ")));
+  result.append(
+    $("<span />")
+      .attr("class", "didyoumean")
+      .append($("<br />"))
+      .append($("<span />").text("Did you mean: ")),
+  );
 
   var nodes = [];
   nodes.push($("<span />").text("("));
-  nodes.push($("<a />")
-    .attr("href", "javascript:applyFixIndex(" + JSON.stringify(applicableIndices) + ")")
-    .attr("class", "linelink")
-    .text("apply this"));
+  nodes.push(
+    $("<a />")
+      .attr(
+        "href",
+        "javascript:applyFixIndex(" + JSON.stringify(applicableIndices) + ")",
+      )
+      .attr("class", "linelink")
+      .text("apply this"),
+  );
 
   for (var code of codes) {
     nodes.push($("<span />").text(", apply "));
-    nodes.push($("<a />")
-      .attr("href", "javascript:applyFixCode(" + code + ")")
-      .attr("class", "linelink")
-      .text("all SC" + code));
+    nodes.push(
+      $("<a />")
+        .attr("href", "javascript:applyFixCode(" + code + ")")
+        .attr("class", "linelink")
+        .text("all SC" + code),
+    );
   }
   nodes.push($("<span />").text(")"));
   nodes.push($("<br />"));
-  result.append($("<span />")
-    .attr("class", "applyline")
-    .append(nodes));
+  result.append(
+    $("<span />")
+      .attr("class", "applyline")
+      .append(nodes),
+  );
 
-
-  nodes = []
-  for(var line of fixer.getSnippet().split("\n")) {
-    nodes.push($("<span />")
-      .addClass("sourceline")
-      .append(document.createTextNode(formatLine(line))));
+  nodes = [];
+  for (var line of fixer.getSnippet().split("\n")) {
+    nodes.push(
+      $("<span />")
+        .addClass("sourceline")
+        .append(document.createTextNode(formatLine(line))),
+    );
   }
   nodes.push($("<br />"));
   result.append(nodes);
@@ -127,7 +137,7 @@ function formatFix(fixer, errors, applicableIndices) {
 }
 
 function applyAllFixes() {
-  if(!applyFixes(lastErrors)) {
+  if (!applyFixes(lastErrors)) {
     alert("Sorry! There are no relevant autofixes available at this time.");
   }
 }
@@ -171,9 +181,10 @@ function applyFixes(fixes) {
 }
 
 function sortKey() {
-  for(var i in arguments) {
-    if (arguments[i] != 0)
+  for (var i in arguments) {
+    if (arguments[i] != 0) {
       return arguments[i];
+    }
   }
   return 0;
 }
@@ -190,20 +201,24 @@ function formatLine(line) {
 
 function createTerminal(code, errors) {
   var node = $("<div />");
-  errors.sort(function(a,b) {
-    return sortKey(a.line - b.line, a.column - b.column)
+  errors.sort(function (a, b) {
+    return sortKey(a.line - b.line, a.column - b.column);
   });
 
   var lines = code.split("\n");
-  node.append(document.createTextNode("$ shellcheck myscript")).append("<br />");
-  if(errors.length == 0) {
-    node.append(document.createTextNode("No issues detected!")).append("<br />");
+  node.append(document.createTextNode("$ shellcheck myscript")).append(
+    "<br />",
+  );
+  if (errors.length == 0) {
+    node.append(document.createTextNode("No issues detected!")).append(
+      "<br />",
+    );
   } else {
     var fixer = new AutoFixer(code);
     var currentFixes = [];
 
     var last = -1;
-    for (var i=0; i < errors.length; i++) {
+    for (var i = 0; i < errors.length; i++) {
       if (errors[i].line != last) {
         // After a set of errors, show autofix suggestions
         if (fixer.hasModifications()) {
@@ -219,13 +234,13 @@ function createTerminal(code, errors) {
         node.append("<br />");
         var line = formatLine(lines[errors[i].line - 1]);
         var lineElem = $("<span />")
-            .addClass("sourceline")
-            .append(document.createTextNode(line));
+          .addClass("sourceline")
+          .append(document.createTextNode(line));
         node.append(lineElem).append("<br />");
       }
       // Then 1+ errors
       node.append(formatError(errors[i])).append("<br />");
-      if(errors[i].fix) {
+      if (errors[i].fix) {
         fixer.applyFix(errors[i]);
         currentFixes.push(i);
       }
@@ -242,7 +257,7 @@ function createTerminal(code, errors) {
 }
 
 function hasAutoFix(errors) {
-  for(var err of errors) {
+  for (var err of errors) {
     if (err.fix && err.fix.replacements && err.fix.replacements.length > 0) {
       return true;
     }
@@ -269,8 +284,9 @@ function setTerminal(code, errors) {
 function setPosition(line, column) {
   var min = 40;
   editor.gotoLine(line, column - 1);
-  var position = editor.renderer.textToScreenCoordinates(line, column - 1).pageY;
-  if ( position < min) {
+  var position =
+    editor.renderer.textToScreenCoordinates(line, column - 1).pageY;
+  if (position < min) {
     document.body.scrollTop += position - min;
   }
   editor.focus();
@@ -278,9 +294,9 @@ function setPosition(line, column) {
 }
 function maximize() {
   var selector = "#editorwindow";
-  $(selector).css( { "max-width": "100%" });
+  $(selector).css({ "max-width": "100%" });
   $(selector).height($(selector).height() * 1.5);
-  $("#terminalwindow").css( { "max-width": "100%" });
+  $("#terminalwindow").css({ "max-width": "100%" });
   editor.resize();
 }
 function minimize() {

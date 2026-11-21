@@ -4,7 +4,6 @@
  * Please feel free to use it however you see fit.
  */
 
-
 function AutoFixer(file) {
   // Apply a list of fixes (either comments or their .fix values).
   // Returns an object with .applied and .rejected fixes.
@@ -29,7 +28,7 @@ function AutoFixer(file) {
     var fix = item;
     var candidates = [];
 
-    if(!fix) {
+    if (!fix) {
       return false;
     }
 
@@ -39,7 +38,7 @@ function AutoFixer(file) {
     }
 
     // Who knows what this is...
-    if(!fix || fix.replacements === undefined) {
+    if (!fix || fix.replacements === undefined) {
       return false;
     }
 
@@ -69,7 +68,7 @@ function AutoFixer(file) {
 
   // Get the file with relevant fixes applied.
   function getResult() {
-    this._replacements.sort(function (a,b) {
+    this._replacements.sort(function (a, b) {
       return b.precedence - a.precedence;
     });
     var tree = new PrefixSumTree();
@@ -83,11 +82,11 @@ function AutoFixer(file) {
 
   // Get the parts of the file from first to last affected line.
   function getSnippet() {
-    if(this._replacements.length == 0) {
+    if (this._replacements.length == 0) {
       throw new Error("No fixes have been applied.");
     }
 
-    this._replacements.sort(function (a,b) {
+    this._replacements.sort(function (a, b) {
       return b.precedence - a.precedence;
     });
 
@@ -96,7 +95,6 @@ function AutoFixer(file) {
     var minLine = this._replacements[0].startLine;
     var maxLine = this._replacements[0].endLine;
 
-
     for (var rep of [...this._replacements].reverse()) {
       file = applyReplacement(file, tree, rep);
       minLine = Math.min(minLine, rep.startLine);
@@ -104,7 +102,7 @@ function AutoFixer(file) {
     }
 
     // Get offset of the minimal line
-    var startOffset = this._lineOffsets[minLine-1];
+    var startOffset = this._lineOffsets[minLine - 1];
     // Get offset up to and including the last line
     var endOffset = this._lineOffsets[maxLine];
     // Adjust end offset. The start offset should never need adjustment
@@ -118,7 +116,7 @@ function AutoFixer(file) {
   function getLineOffsets(lines) {
     var sum = 0;
     var offsets = [];
-    for (var i=0; i<lines.length; i++) {
+    for (var i = 0; i < lines.length; i++) {
       offsets[i] = sum;
       sum += lines[i].length + 1;
     }
@@ -131,29 +129,30 @@ function AutoFixer(file) {
   // Return the new column number.
   function adjustTabStops(lineNo, columnNo) {
     // ShellCheck operates with editor style 1-based line numbering
-    var line = this._lines[lineNo-1];
+    var line = this._lines[lineNo - 1];
     var tabstop = 8;
 
     var logical = 0;
     var physical = 0;
-    for(var i=0, e=line.length; i < e; i++) {
-      if(line[i] === '\t') {
+    for (var i = 0, e = line.length; i < e; i++) {
+      if (line[i] === "\t") {
         logical += tabstop - (logical % tabstop);
       } else {
         logical++;
       }
 
       if (columnNo <= logical) {
-        return i+1;
+        return i + 1;
       }
     }
     // The original fix was invalid...
-    return i+1;
+    return i + 1;
   }
 
   // Get the offset into the original file, 0-indexed
   function getOffsetFor(line, col) {
-    return this._lineOffsets[line-1] + adjustTabStops.call(this, line, col) - 1;
+    return this._lineOffsets[line - 1] + adjustTabStops.call(this, line, col) -
+      1;
   }
 
   // Apply a single replacement. The highest precedence ones should be applied first.
@@ -161,7 +160,7 @@ function AutoFixer(file) {
   function applyReplacement(file, tree, rep) {
     // Get the offset into the original file
     var from = rep.start;
-    var to   = rep.end;
+    var to = rep.end;
     // Get offset into the current state of the modified file
     from += tree.lookup(from);
     to += tree.lookup(to);
@@ -171,12 +170,12 @@ function AutoFixer(file) {
     var point;
     if (rep.point == "beforeStart") {
       point = rep.start;
-    } else if(rep.point == "afterEnd") {
+    } else if (rep.point == "afterEnd") {
       point = rep.end + 1;
     } else {
       throw new Error("Unrecognized insertion point " + rep.point);
     }
-    tree.insert(point, rep.text.length - (to-from));
+    tree.insert(point, rep.text.length - (to - from));
     return file;
   }
 
@@ -206,7 +205,7 @@ function AutoFixer(file) {
           node.sumLeft += value;
           return;
         }
-      } while(true);
+      } while (true);
     }
 
     function lookup(node, point) {
@@ -221,7 +220,7 @@ function AutoFixer(file) {
           sum += node.sumLeft;
           node = null;
         }
-      } while(node);
+      } while (node);
       return sum;
     }
 
@@ -231,18 +230,18 @@ function AutoFixer(file) {
         sumLeft: 0,
       },
 
-      insert: function(point, value) {
+      insert: function (point, value) {
         return insert(this.tree, point, value);
       },
 
-      lookup: function(point) {
+      lookup: function (point) {
         return lookup(this.tree, point);
       },
 
       reset: function () {
         this.tree = { pivot: 0, sumLeft: 0 };
-      }
-    }
+      },
+    };
   }
 
   var lines = file.split("\n");
@@ -256,19 +255,18 @@ function AutoFixer(file) {
     applyFixes: applyFixes,
     getResult: getResult,
     getSnippet: getSnippet,
-    hasModifications: function() {
+    hasModifications: function () {
       return this._replacements.length > 0;
     },
-    reset: function() {
+    reset: function () {
       this._replacements = [];
-    }
-  }
+    },
+  };
 }
-
 
 function autofixTest() {
   function assertEqual(expected, actual) {
-    if(expected != actual) {
+    if (expected != actual) {
       throw ("Failed to apply fixes: " + expected + " != " + actual);
     }
   }
@@ -278,9 +276,9 @@ function autofixTest() {
     fixer.applyFixes(fixes);
     var actual = fixer.getResult();
     assertEqual(expected, actual);
-  };
+  }
 
-  test("cd $1", "cd \"$1\" || exit", [
+  test("cd $1", 'cd "$1" || exit', [
     {
       "file": "-",
       "line": 1,
@@ -299,10 +297,10 @@ function autofixTest() {
             "insertionPoint": "beforeStart",
             "column": 6,
             "replacement": " || exit",
-            "endColumn": 6
-          }
-        ]
-      }
+            "endColumn": 6,
+          },
+        ],
+      },
     },
     {
       "file": "-",
@@ -321,8 +319,8 @@ function autofixTest() {
             "precedence": 7,
             "insertionPoint": "afterEnd",
             "column": 4,
-            "replacement": "\"",
-            "endColumn": 4
+            "replacement": '"',
+            "endColumn": 4,
           },
           {
             "line": 1,
@@ -330,83 +328,86 @@ function autofixTest() {
             "precedence": 7,
             "insertionPoint": "beforeStart",
             "column": 6,
-            "replacement": "\"",
-            "endColumn": 6
-          }
-        ]
-      }
-    }
-  ]);
-
-  test("\t\tfoo bar\n\t\techo $var:\t$value", "\t\tfoo bar\n\t\techo \"$var\":\t\"$value\"", [
-    {
-      "file": "-",
-      "line": 2,
-      "endLine": 2,
-      "column": 33,
-      "endColumn": 39,
-      "level": "info",
-      "code": 2086,
-      "message": "Double quote to prevent globbing and word splitting.",
-      "fix": {
-        "replacements": [
-          {
-            "line": 2,
-            "endLine": 2,
-            "precedence": 7,
-            "insertionPoint": "afterEnd",
-            "column": 33,
-            "replacement": "\"",
-            "endColumn": 33
+            "replacement": '"',
+            "endColumn": 6,
           },
-          {
-            "line": 2,
-            "endLine": 2,
-            "precedence": 7,
-            "insertionPoint": "beforeStart",
-            "column": 39,
-            "replacement": "\"",
-            "endColumn": 39
-          }
-        ]
-      }
+        ],
+      },
     },
-    {
-      "file": "-",
-      "line": 2,
-      "endLine": 2,
-      "column": 22,
-      "endColumn": 26,
-      "level": "info",
-      "code": 2086,
-      "message": "Double quote to prevent globbing and word splitting.",
-      "fix": {
-        "replacements": [
-          {
-            "line": 2,
-            "endLine": 2,
-            "precedence": 7,
-            "insertionPoint": "afterEnd",
-            "column": 22,
-            "replacement": "\"",
-            "endColumn": 22
-          },
-          {
-            "line": 2,
-            "endLine": 2,
-            "precedence": 7,
-            "insertionPoint": "beforeStart",
-            "column": 26,
-            "replacement": "\"",
-            "endColumn": 26
-          }
-        ]
-      }
-    }
   ]);
 
+  test(
+    "\t\tfoo bar\n\t\techo $var:\t$value",
+    '\t\tfoo bar\n\t\techo "$var":\t"$value"',
+    [
+      {
+        "file": "-",
+        "line": 2,
+        "endLine": 2,
+        "column": 33,
+        "endColumn": 39,
+        "level": "info",
+        "code": 2086,
+        "message": "Double quote to prevent globbing and word splitting.",
+        "fix": {
+          "replacements": [
+            {
+              "line": 2,
+              "endLine": 2,
+              "precedence": 7,
+              "insertionPoint": "afterEnd",
+              "column": 33,
+              "replacement": '"',
+              "endColumn": 33,
+            },
+            {
+              "line": 2,
+              "endLine": 2,
+              "precedence": 7,
+              "insertionPoint": "beforeStart",
+              "column": 39,
+              "replacement": '"',
+              "endColumn": 39,
+            },
+          ],
+        },
+      },
+      {
+        "file": "-",
+        "line": 2,
+        "endLine": 2,
+        "column": 22,
+        "endColumn": 26,
+        "level": "info",
+        "code": 2086,
+        "message": "Double quote to prevent globbing and word splitting.",
+        "fix": {
+          "replacements": [
+            {
+              "line": 2,
+              "endLine": 2,
+              "precedence": 7,
+              "insertionPoint": "afterEnd",
+              "column": 22,
+              "replacement": '"',
+              "endColumn": 22,
+            },
+            {
+              "line": 2,
+              "endLine": 2,
+              "precedence": 7,
+              "insertionPoint": "beforeStart",
+              "column": 26,
+              "replacement": '"',
+              "endColumn": 26,
+            },
+          ],
+        },
+      },
+    ],
+  );
 
-  var fixer = new AutoFixer('foo\ncd foo\nbar\n');
+  var fixer = new AutoFixer("foo\ncd foo\nbar\n");
   fixer.applyFix(
     {
       "replacements": [
@@ -417,10 +418,11 @@ function autofixTest() {
           "insertionPoint": "beforeStart",
           "column": 7,
           "replacement": " || exit",
-          "endColumn": 7
-        }
-      ]
-    });
+          "endColumn": 7,
+        },
+      ],
+    },
+  );
   assertEqual("cd foo || exit\n", fixer.getSnippet());
   return true;
 }
