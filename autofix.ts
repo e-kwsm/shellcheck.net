@@ -85,7 +85,7 @@ class PrefixSumTree {
   }
 }
 
-class AutoFixer {
+export class AutoFixer {
   private _file: string;
   private _lines: string[];
   private _lineOffsets: number[];

@@ -1,5 +1,7 @@
 /* I don't actually know Javascript :( */
 
+import { AutoFixer } from "./autofix.ts";
+
 interface ShellCheckReplacement {
   line: number;
   column: number;
