@@ -1,9 +1,9 @@
-var bugBaseUrl = "https://github.com/koalaman/shellcheck";
+const bugBaseUrl = "https://github.com/koalaman/shellcheck";
 
 function makeReportUrl(script, json) {
-  var title = "TODO: Add title";
+  const title = "TODO: Add title";
 
-  var template =
+  const template =
 		"#### For bugs\n" +
 		"- Rule Id (if any, e.g. SC1000): %ERRORS%\n" +
 		"- My shellcheck version (`shellcheck --version` or 'online'): online\n" +
@@ -30,8 +30,8 @@ function makeReportUrl(script, json) {
 		"TODO: Describe expected/desired output\n" +
 		"\n";
 
-	var errors = json.map(function (x) { return "SC" + x.code; }).join(", ");
-	var actual = json.map(function (x) {
+	const errors = json.map(function (x) { return "SC" + x.code; }).join(", ");
+	let actual = json.map(function (x) {
 				return "Line " + x.line +"\tSC" + x.code + ": " + x.message;
 			}).join("\n");
 
@@ -40,7 +40,7 @@ function makeReportUrl(script, json) {
     actual = "TODO: Describe current output";
   }
 
-	var body = template
+	const body = template
 		.replace("%SCRIPT%", script)
 		.replace("%ERRORS%", errors)
 		.replace("%ACTUAL%", actual);
@@ -49,7 +49,7 @@ function makeReportUrl(script, json) {
 }
 
 function newIssueUrl(base, title, body) {
-	var url = base + "/issues/new?" +
+	const url = base + "/issues/new?" +
 //		"title=" + encodeURIComponent(title) +
                 "body=" + encodeURIComponent(body) ;
   return url;

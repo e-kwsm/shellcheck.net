@@ -1,9 +1,9 @@
 /* I don't actually know Javascript :( */
 
-var lastChange = 0;
-var lastCheck = 0;
-var lastCode = "";
-var lastErrors = [];
+let lastChange = 0;
+const lastCheck = 0;
+let lastCode = "";
+let lastErrors = [];
 
 function shellcheckCode(code, callback) {
   lastChange = lastCheck;
@@ -40,10 +40,10 @@ function getLineLink(line, column) {
 }
 
 function formatError(err) {
-  var nodes = [];
-  var header="";
+  const nodes = [];
+  let header="";
 
-  var i=1;
+  let i=1;
   if (err.column >= 60) {
     header += ">>";
     i += header.length;
@@ -67,12 +67,12 @@ function formatError(err) {
 
 // Get only unique elements from a list.
 function nubList(list) {
-  var set = {};
-  for(var item of list) {
+  const set = {};
+  for(const item of list) {
     set[item] = true;
   }
-  var result = [];
-  for(var key in set) {
+  const result = [];
+  for(const key in set) {
     result.push(key);
   }
   result.sort();
@@ -80,10 +80,10 @@ function nubList(list) {
 }
 
 function formatFix(fixer, errors, applicableIndices) {
-  var result = $("<span />");
+  const result = $("<span />");
 
-  var codes = [];
-  for(var index of applicableIndices) {
+  let codes = [];
+  for(const index of applicableIndices) {
     codes.push(errors[index].code);
   }
   codes = nubList(codes);
@@ -93,14 +93,14 @@ function formatFix(fixer, errors, applicableIndices) {
     .append($("<br />"))
     .append($("<span />").text("Did you mean: ")));
 
-  var nodes = [];
+  let nodes = [];
   nodes.push($("<span />").text("("));
   nodes.push($("<a />")
     .attr("href", "javascript:applyFixIndex(" + JSON.stringify(applicableIndices) + ")")
     .attr("class", "linelink")
     .text("apply this"));
 
-  for (var code of codes) {
+  for (const code of codes) {
     nodes.push($("<span />").text(", apply "));
     nodes.push($("<a />")
       .attr("href", "javascript:applyFixCode(" + code + ")")
@@ -115,7 +115,7 @@ function formatFix(fixer, errors, applicableIndices) {
 
 
   nodes = []
-  for(var line of fixer.getSnippet().split("\n")) {
+  for(const line of fixer.getSnippet().split("\n")) {
     nodes.push($("<span />")
       .addClass("sourceline")
       .append(document.createTextNode(formatLine(line))));
@@ -133,16 +133,16 @@ function applyAllFixes() {
 }
 
 function applyFixIndex(indices) {
-  var fixes = [];
-  for (var i of indices) {
+  const fixes = [];
+  for (const i of indices) {
     fixes.push(lastErrors[i]);
   }
   applyFixes(fixes);
 }
 
 function applyFixCode(code) {
-  var fixes = [];
-  for (var err of lastErrors) {
+  const fixes = [];
+  for (const err of lastErrors) {
     if (err.code == code) {
       fixes.push(err);
     }
@@ -155,9 +155,9 @@ function applyFixes(fixes) {
     return;
   }
 
-  var zoomTo = undefined;
-  var fixer = new AutoFixer(lastCode);
-  for (var err of fixes) {
+  let zoomTo = undefined;
+  const fixer = new AutoFixer(lastCode);
+  for (const err of fixes) {
     if (!zoomTo) {
       zoomTo = err.line;
     }
@@ -171,7 +171,7 @@ function applyFixes(fixes) {
 }
 
 function sortKey() {
-  for(var i in arguments) {
+  for(const i in arguments) {
     if (arguments[i] != 0)
       return arguments[i];
   }
@@ -189,21 +189,21 @@ function formatLine(line) {
 }
 
 function createTerminal(code, errors) {
-  var node = $("<div />");
+  const node = $("<div />");
   errors.sort(function(a,b) {
     return sortKey(a.line - b.line, a.column - b.column)
   });
 
-  var lines = code.split("\n");
+  const lines = code.split("\n");
   node.append(document.createTextNode("$ shellcheck myscript")).append("<br />");
   if(errors.length == 0) {
     node.append(document.createTextNode("No issues detected!")).append("<br />");
   } else {
-    var fixer = new AutoFixer(code);
-    var currentFixes = [];
+    const fixer = new AutoFixer(code);
+    let currentFixes = [];
 
-    var last = -1;
-    for (var i=0; i < errors.length; i++) {
+    let last = -1;
+    for (let i=0; i < errors.length; i++) {
       if (errors[i].line != last) {
         // After a set of errors, show autofix suggestions
         if (fixer.hasModifications()) {
@@ -217,8 +217,8 @@ function createTerminal(code, errors) {
         node.append("&nbsp;<br />");
         node.append(getLineLink(errors[i].line, errors[i].column));
         node.append("<br />");
-        var line = formatLine(lines[errors[i].line - 1]);
-        var lineElem = $("<span />")
+        const line = formatLine(lines[errors[i].line - 1]);
+        const lineElem = $("<span />")
             .addClass("sourceline")
             .append(document.createTextNode(line));
         node.append(lineElem).append("<br />");
@@ -242,7 +242,7 @@ function createTerminal(code, errors) {
 }
 
 function hasAutoFix(errors) {
-  for(var err of errors) {
+  for(const err of errors) {
     if (err.fix && err.fix.replacements && err.fix.replacements.length > 0) {
       return true;
     }
@@ -267,9 +267,9 @@ function setTerminal(code, errors) {
 }
 
 function setPosition(line, column) {
-  var min = 40;
+  const min = 40;
   editor.gotoLine(line, column - 1);
-  var position = editor.renderer.textToScreenCoordinates(line, column - 1).pageY;
+  const position = editor.renderer.textToScreenCoordinates(line, column - 1).pageY;
   if ( position < min) {
     document.body.scrollTop += position - min;
   }
@@ -277,14 +277,14 @@ function setPosition(line, column) {
   editor.clearSelection();
 }
 function maximize() {
-  var selector = "#editorwindow";
+  const selector = "#editorwindow";
   $(selector).css( { "max-width": "100%" });
   $(selector).height($(selector).height() * 1.5);
   $("#terminalwindow").css( { "max-width": "100%" });
   editor.resize();
 }
 function minimize() {
-  var selector = "#editorwindow";
+  const selector = "#editorwindow";
   if ($(selector).height() > 50) {
     $(selector).height($(selector).height() * 0.5);
   }
