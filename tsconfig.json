@@ -6,5 +6,5 @@
     "lib": ["DOM", "ES2015"],
     "noEmitOnError": true
   },
-  "files": ["autofix.ts"]
+  "files": ["autofix.ts", "bugreport.ts"]
 }
