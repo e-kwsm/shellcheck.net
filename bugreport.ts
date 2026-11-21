@@ -36,7 +36,7 @@ function makeReportUrl(script: string, json: BugReportError[]): string {
 		"TODO: Describe expected/desired output\n" +
 		"\n";
 
-	let errors = json.map(function (x) { return "SC" + x.code; }).join(", ");
+	const errors = json.map(function (x) { return "SC" + x.code; }).join(", ");
 	let actual = json.map(function (x) {
 				return "Line " + x.line +"\tSC" + x.code + ": " + x.message;
 			}).join("\n");
