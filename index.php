@@ -17,15 +17,15 @@
   <body>
 
 <?php
-  // Content to prepopulate the editor with
-  $content = "";
+// Content to prepopulate the editor with
+$content = "";
 
-  if ( isset($_GET["id"]) ) {
-    $file = preg_replace("/[^a-zA-Z0-9]+/", "", $_GET["id"]);
-    if ($file != "") {
-      $content = file_get_contents("./data/$file");
-    }
+if (isset($_GET["id"])) {
+  $file = preg_replace("/[^a-zA-Z0-9]+/", "", $_GET["id"]);
+  if ($file != "") {
+    $content = file_get_contents("./data/$file");
   }
+}
 ?>
 
 <div class="demo" style="display: none">#!/bin/sh
@@ -156,7 +156,7 @@ find backups/ \
               <a class="titleitem miniitem" href="javascript:alert('Are you on mobile and unable to paste in the editor? Paste in this plaintext box to have it copied over.')">Mobile paste:</a>
               <div class="titleitem"><textarea id="pastehack" type="text" rows=1 cols=2 style="vertical-align: middle; display:inline; "></textarea></div><br />
             </div>
-            <pre id="input"><?php echo htmlentities($content) ?></pre>
+            <pre id="input"><?php echo htmlentities($content); ?></pre>
           </div>
         </div>
       </div>
